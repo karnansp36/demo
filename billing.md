@@ -3,6 +3,68 @@
 This guide breaks the entire `medical_billing_pro.py` project into **24 small, bite-sized code blocks**.
 Each block is meant for **live side-by-side coding on video**: type a small piece of code, save `medical_billing_pro.py`, run `python medical_billing_pro.py`, and immediately show the output on screen before moving to the next block.
 
+## Start Here: How to Use This Guide
+
+There are two ways to follow along:
+
+- **Building the app from an empty file:** follow Blocks 1–24 in order. Each block says where to add code and what to run.
+- **Changing an app that already works:** use the maps below to find the right section or function. Change the existing code there; do not paste a second copy of a class or function.
+
+The finished program is one file, `medical_billing_pro.py`. Read it from top to bottom in this order:
+
+| File section | What belongs there |
+| --- | --- |
+| Imports, settings, colors, fonts | Python imports and values you may customize, such as clinic name, currency, and low-stock threshold |
+| `Database` | SQLite table setup, starter items, and shared database queries |
+| Receipt helpers | `invoice_data`, `slip_lines`, `slip_text`, `slip_widget`, `paint_slip`, and `TornEdge` |
+| Styles and UI helpers | `setup_styles`, `card`, `lab_stack`, `make_tree`, and `fill_tree` |
+| Page base and navigation | `Page` and `NavItem`, shared by the screens |
+| Screen classes | `DashboardPage`, `BillingPage`, `PatientsPage`, `ItemsPage`, and `InvoicesPage` |
+| `App` | Creates the database, builds the screens and sidebar, switches screens, and displays messages |
+| Main guard | `if __name__ == "__main__":` starts the app |
+
+### Find the Right Place to Make a Change
+
+| If you want to change… | Edit this location |
+| --- | --- |
+| Clinic name, address, phone, currency, categories, or stock warning level | The constants near the top of the file |
+| Fonts or currency formatting | `init_fonts()` or `money()` near the top |
+| Database tables or starter catalog items | `Database.__init__()`; database query helpers stay inside `Database` |
+| Receipt content or line order | `slip_lines()`; the receipt's plain-text layout is produced by `slip_text()` |
+| Receipt appearance or popup buttons | `slip_widget()`, `paint_slip()`, `TornEdge`, or `show_invoice_window()` |
+| Shared button, entry, table, or card appearance | `setup_styles()` or the UI helper named for that widget |
+| A screen's layout | That screen class's `__init__()` |
+| A screen's table contents or refreshed totals | That screen class's `refresh()` |
+| Patient validation, saving, editing, or deletion | `PatientsPage.save()`, `on_select()`, `clear()`, or `delete()` |
+| Service/medicine validation, saving, or deletion | `ItemsPage.save()`, `on_select()`, `clear()`, or `delete()` |
+| Bill quantity checks or adding/removing cart items | `BillingPage.add_item()` or `remove_item()` |
+| Discount, tax, or total calculation | `BillingPage.calc()` |
+| Draft receipt details | `BillingPage.draft()` |
+| Saving an invoice or deducting medicine stock | `BillingPage.save()` |
+| Invoice search, payment status, or invoice deletion/restocking | `InvoicesPage.refresh()`, `mark_paid()`, or `delete()` |
+| Dashboard greeting, chart, latest invoices, or stock alerts | `DashboardPage.refresh()`; chart drawing is in `draw_chart()` |
+| Sidebar destinations or screen switching | Page registration and `show()` in `App` |
+| A message shown to the user | `App.toast()`; call it from the relevant page method |
+
+### Exact Placement Rules
+
+- **Top-level functions and constants** have no indentation and go outside every class. Keep constants with the other settings; keep shared helpers beside their related helpers.
+- **Screen-specific behavior** is a method inside its screen class, indented one level under `class ...:`. Put it alongside related methods and before the next top-level class or section.
+- **Widget construction** belongs in that screen's `__init__()`. **Loading or updating displayed data** belongs in its `refresh()`.
+- **Shared database operations** belong in `Database`. **Screen actions** call the database and then refresh the UI as needed.
+- When a requested method already exists, edit its body rather than adding another method with the same name. In Python, a later method with the same name replaces the earlier one.
+- Keep the order of the 24 tutorial blocks when building from scratch. Some later blocks extend a class or replace temporary page registration; follow their placement notes rather than appending code at the very bottom of the file.
+
+### What Happens When the App Runs
+
+1. Python loads the imports, constants, helpers, and class definitions from top to bottom. This defines the app; it does not yet show a window.
+2. The main guard runs `App().mainloop()`. `App.__init__()` configures the window, opens `medical_billing.db`, creates the screens, refreshes their data, and opens the dashboard.
+3. Clicking a sidebar item calls `App.show(key)`, which displays that page and calls its `refresh()` method.
+4. A page action (for example, saving a patient or invoice) validates its input, writes to SQLite, refreshes the relevant screens, and shows a toast message.
+5. Saving a bill writes the invoice and its line items, deducts medicine stock, refreshes the screens, and opens the receipt window. Deleting an invoice restores its medicine stock.
+
+`medical_billing.db` is a relative path: it is created or opened in the folder from which you run `python medical_billing_pro.py`. Back up this file before testing changes that add, remove, or alter database data.
+
 ---
 
 ## Quick Index (24 Micro-Steps)
